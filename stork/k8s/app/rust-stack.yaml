@@ -1,0 +1,169 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rust-backend-deployment
+  namespace: default
+  labels:
+    app: rust-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rust-backend
+  template:
+    metadata:
+      labels:
+        app: rust-backend
+    spec:
+      containers:
+        - name: rust-backend
+          image: harbor.local/tang/stork-backend:v1.0.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: KAFKA_BROKERS
+              value: "my-cluster-kafka-bootstrap.messaging.svc.cluster.local:9092"
+            - name: KAFKA_TOPIC
+              value: "events-topic"
+            - name: KAFKA_GROUP_ID
+              value: "rust-backend-consumer-group"
+            - name: RABBITMQ_URL
+              value: "amqp://guest:guest@rabbitmq-service.messaging.svc.cluster.local:5672/"
+            - name: RABBITMQ_QUEUE
+              value: "rust_events_queue"
+            - name: REDIS_ADDR
+              value: "redis-service.messaging.svc.cluster.local:6379"
+            - name: REDIS_KAFKA_KEY
+              value: "rust_recent_messages"
+            - name: REDIS_RABBIT_KEY
+              value: "rust_rabbit_messages"
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "25m"
+            limits:
+              memory: "96Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rust-backend-service
+  namespace: default
+  labels:
+    app: rust-backend
+spec:
+  selector:
+    app: rust-backend
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rust-frontend-nginx-config
+  namespace: default
+data:
+  default.conf: |
+    server {
+        listen 8080;
+        server_name _;
+
+        root /usr/share/nginx/html;
+        index index.html;
+
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+
+        location /api/ {
+            proxy_pass http://rust-backend-service.default.svc.cluster.local:8080;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        }
+
+        location /healthz {
+            proxy_pass http://rust-backend-service.default.svc.cluster.local:8080/healthz;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+        }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rust-frontend-deployment
+  namespace: default
+  labels:
+    app: rust-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rust-frontend
+  template:
+    metadata:
+      labels:
+        app: rust-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: harbor.local/tang/stork-frontend:v1.0.0
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "25m"
+            limits:
+              memory: "64Mi"
+      volumes:
+        - name: nginx-conf
+          configMap:
+            name: rust-frontend-nginx-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rust-frontend-service
+  namespace: default
+  labels:
+    app: rust-frontend
+spec:
+  type: NodePort
+  selector:
+    app: rust-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      nodePort: 30082
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rust-frontend-ingress
+  namespace: default
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  rules:
+    - host: rust-messaging.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: rust-frontend-service
+                port:
+                  number: 80

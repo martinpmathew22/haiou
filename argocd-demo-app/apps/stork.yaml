@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: stork
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/martinpmathew22/haiou.git
+    targetRevision: HEAD
+    path: stork/k8s/app
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: stork
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

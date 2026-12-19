@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rust Messaging Console (Kafka + RabbitMQ + Redis)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Rust Event Messaging Console</h1>
+        <p class="subtitle">Rust Axum Microservice &bull; Strimzi Kafka &bull; RabbitMQ &bull; Redis</p>
+      </div>
+      <div class="status-pill" id="health-status">
+        <span class="dot" id="health-dot"></span>
+        <span id="health-text">Checking Rust backend...</span>
+      </div>
+    </header>
+
+    <section class="card publish-card">
+      <h2>1. Publish Event</h2>
+      <form id="publish-form" class="publish-form">
+        <input
+          type="text"
+          id="message-input"
+          placeholder="Enter event payload (e.g., Rust event #101)"
+          required
+        />
+        <select id="broker-select" aria-label="Target Broker">
+          <option value="both" selected>Both (Kafka + RabbitMQ)</option>
+          <option value="kafka">Kafka Only</option>
+          <option value="rabbitmq">RabbitMQ Only</option>
+        </select>
+        <button type="submit" id="publish-btn">Publish Event</button>
+      </form>
+      <div id="publish-feedback" class="feedback" role="status"></div>
+    </section>
+
+    <section class="toolbar">
+      <div class="meta">
+        <span>Backend Pod: <strong id="backend-host">—</strong></span>
+        <span>Last Updated: <strong id="last-updated">—</strong></span>
+      </div>
+      <div class="actions">
+        <label class="toggle">
+          <input type="checkbox" id="auto-refresh" checked />
+          Auto-refresh (3s)
+        </label>
+        <button type="button" id="fetch-btn" class="secondary-btn">2. Fetch Events</button>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="card-header">
+          <h3>Kafka Recent Messages</h3>
+          <span class="badge kafka">Redis: rust_recent_messages</span>
+        </div>
+        <ul id="kafka-list" class="message-list">
+          <li class="empty">No Kafka messages yet.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>RabbitMQ Recent Messages</h3>
+          <span class="badge rabbit">Redis: rust_rabbit_messages</span>
+        </div>
+        <ul id="rabbit-list" class="message-list">
+          <li class="empty">No RabbitMQ messages yet.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

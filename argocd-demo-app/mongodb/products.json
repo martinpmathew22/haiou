@@ -1,0 +1,24 @@
+[
+  {
+    "sku": "PROD-001",
+    "name": "Wireless Mechanical Keyboard",
+    "description": "Compact 75% mechanical keyboard with RGB backlight",
+    "category": "Electronics",
+    "price": 4500,
+    "currency": "INR",
+    "stock": 25,
+    "status": "active",
+    "created_at": "2026-12-09T17:00:00Z"
+  },
+  {
+    "sku": "PROD-002",
+    "name": "USB-C Docking Station",
+    "description": "Dual HDMI 4K hub with 100W PD charging",
+    "category": "Accessories",
+    "price": 3200,
+    "currency": "INR",
+    "stock": 40,
+    "status": "active",
+    "created_at": "2026-12-09T17:00:00Z"
+  }
+]
