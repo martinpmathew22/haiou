@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/martinpmathew22/haiou.git
     targetRevision: HEAD
-    path: argocd-demo-app/k8s/app
+    path: swan/k8s/app
   destination:
     server: https://kubernetes.default.svc
     namespace: default
