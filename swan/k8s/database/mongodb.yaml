@@ -49,24 +49,21 @@ spec:
             - name: mongo-data
               mountPath: /data/db
           startupProbe:
-            exec:
-              command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
-            initialDelaySeconds: 15
-            periodSeconds: 10
-            timeoutSeconds: 10
-            failureThreshold: 12
-          livenessProbe:
-            exec:
-              command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
-            periodSeconds: 20
-            timeoutSeconds: 10
-            failureThreshold: 3
+            tcpSocket:
+              port: 27017
+            periodSeconds: 5
+            failureThreshold: 30
           readinessProbe:
-            exec:
-              command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+            tcpSocket:
+              port: 27017
             periodSeconds: 10
-            timeoutSeconds: 10
-            failureThreshold: 3
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 27017
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
           resources:
             requests:
               memory: "256Mi"
