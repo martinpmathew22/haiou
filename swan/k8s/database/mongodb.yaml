@@ -29,6 +29,9 @@ spec:
     spec:
       securityContext:
         fsGroup: 999
+        runAsUser: 999
+        runAsGroup: 999
+        runAsNonRoot: true        
       containers:
         - name: mongodb
           image: mongo:8.0
