@@ -51,7 +51,7 @@ spec:
       containers:
         - name: frontend
           image: harbor.local/tang/beaver-frontend:v1.0.0
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080

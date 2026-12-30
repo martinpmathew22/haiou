@@ -17,6 +17,7 @@ spec:
       containers:
         - name: py-backend
           image: harbor.local/tang/beaver-backend:v1.0.0
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           env:

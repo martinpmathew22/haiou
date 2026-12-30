@@ -18,7 +18,7 @@ spec:
       containers:
         - name: rust-backend
           image: harbor.local/tang/stork-backend:v1.0.0
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           env:

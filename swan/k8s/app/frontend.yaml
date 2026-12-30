@@ -17,6 +17,7 @@ spec:
       containers:
       - name: frontend
         image: harbor.local/tang/frontend:v3.0.0
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 80
 ---
