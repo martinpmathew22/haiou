@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: py-backend-deployment
-  namespace: default
+  namespace: beaver
 spec:
   replicas: 1
   selector:
@@ -37,7 +37,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: py-backend-service
-  namespace: default
+  namespace: beaver
 spec:
   selector:
     app: py-backend

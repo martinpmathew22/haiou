@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: py-frontend-nginx-config
-  namespace: default
+  namespace: beaver
 data:
   default.conf: |
     server {
@@ -35,7 +35,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: py-frontend-deployment
-  namespace: default
+  namespace: beaver
   labels:
     app: py-frontend
 spec:
@@ -74,7 +74,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: py-frontend-service
-  namespace: default
+  namespace: beaver
   labels:
     app: py-frontend
 spec:
@@ -91,7 +91,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: py-frontend-ingress
-  namespace: default
+  namespace: beaver
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web
 spec:
